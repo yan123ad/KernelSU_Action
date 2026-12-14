@@ -84,6 +84,27 @@ susfs_apply() {
        This usually means SUSFS_BRANCH does not match your kernel. Detected
        kernel ${kver}, used branch '${branch}'."
 
+
+	# --- dali 6.6.56 workaround --------------------------------------------
+	# The GKI SUSFS patch installs the pre-6.6 fanotify_fdinfo signature
+	# (2 args), but this tree's show_fdinfo() expects 3 args (struct file *).
+	# Restore the 3-arg form so fs/notify/fdinfo.c compiles.
+	local fdinfo_file="${KERNEL_DIR}/fs/notify/fdinfo.c"
+	if [ -f "$fdinfo_file" ]; then
+		perl -0pi -e 's/static\s+void\s+fanotify_fdinfo\s*\(\s*struct\s+seq_file\s*\*\s*m\s*,\s*struct\s+fsnotify_mark\s*\*\s*mark\s*\)/static void fanotify_fdinfo(struct seq_file *m, struct fsnotify_mark *mark, struct file *file)/g' "$fdinfo_file"
+		if grep -q "fanotify_fdinfo(struct seq_file \*m, struct fsnotify_mark \*mark, struct file \*file)" "$fdinfo_file"; then
+			info "fanotify_fdinfo signature normalised to 3 args for 6.6"
+		else
+			warn "fanotify_fdinfo still 2-arg; fdinfo.c may fail to build"
+		fi
+	fi
+
+	# --- dali: bump SUBLEVEL to match the device --------------------------
+	# MiCode open source stops at 6.6.56, the device runs 6.6.118. Bump the
+	# sublevel so vermagic lines up with the stock vendor modules; the rest
+	# of the version string comes from KERNEL_NAME via CONFIG_LOCALVERSION.
+	sed -i 's/^SUBLEVEL = .*/SUBLEVEL = 118/' "${KERNEL_DIR}/Makefile"
+	info "forced SUBLEVEL=118 in kernel Makefile"
 	# 3. Patch the KernelSU side -- but only when the variant does not already
 	#    ship SUSFS support. SukiSU-Nova's 'builtin' branch, for instance,
 	#    declares CONFIG_KSU_SUSFS itself; applying the patch on top conflicts.
