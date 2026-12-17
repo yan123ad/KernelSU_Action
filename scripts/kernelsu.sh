@@ -52,7 +52,7 @@ ksu_registry() {
 		# Formerly SukiSU-Ultra; moved to the SukiSU-Nova organization.
 		# 'main' is the modular v4 tree (KPM, no SUSFS); 'builtin' and
 		# 'builtin-new' are source-integrated trees that ship SUSFS Kconfig.
-		echo "https://github.com/SukiSU-Nova/SukiSU-Nova|main|KernelSU|main|builtin|builtin builtin-new|SukiSU-Nova" ;;
+		echo "https://github.com/SukiSU-Nova/SukiSU-Nova|builtin|KernelSU|builtin|builtin|builtin builtin-new|SukiSU-Nova" ;;
 	resukisu)
 		# Re-fork of SukiSU-Nova/SukiSU-Ultra aimed at legacy/non-GKI kernels.
 		echo "https://github.com/ReSukiSU/ReSukiSU|main|KernelSU|main|main|-|ReSukiSU" ;;
